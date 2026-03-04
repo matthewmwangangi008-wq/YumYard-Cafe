@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Yum Yard Café</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #fdf6ec; --warm-white: #fefaf4;
+      --brown: #4a2c0e; --amber: #c4762a; --amber-light: #e8a44a;
+      --terracotta: #c45c2a; --tan: #d4a96a;
+      --text: #2d1a08; --text-soft: #6b4226;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--cream); color: var(--text); font-family: 'Lora', Georgia, serif; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.1rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(253,246,236,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(196,118,42,0.2);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--brown); }
+    .nav-logo span { color: var(--amber); font-style: italic; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-soft); text-decoration: none; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--amber); }
+    .delivery-badge { background: var(--terracotta); color: white; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2rem; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 8rem 2rem 5rem; position: relative;
+      background: radial-gradient(ellipse at 60% 40%, #f7e0b8 0%, var(--cream) 60%),
+                  radial-gradient(ellipse at 20% 80%, #ead4a8 0%, transparent 50%);
+    }
+    .hero::after {
+      content: ''; position: absolute; width: 420px; height: 420px; border-radius: 50%;
+      border: 1.5px solid rgba(196,118,42,0.13); top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
+    }
+    .hero-inner { max-width: 680px; position: relative; z-index: 1; }
+    .hero-eyebrow { display: inline-block; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 1.1rem; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 1.08; color: var(--brown); margin-bottom: 0.7rem; }
+    .hero h1 em { font-style: italic; color: var(--amber); }
+    .hero-motto { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--amber); font-style: italic; margin-bottom: 1.2rem; letter-spacing: 0.03em; }
+    .hero p { font-size: 1.02rem; color: var(--text-soft); line-height: 1.8; max-width: 460px; margin: 0 auto 2.5rem; }
+    .hero-cta { display: inline-flex; align-items: center; gap: 0.6rem; background: var(--brown); color: var(--cream); text-decoration: none; padding: 1rem 2.2rem; border-radius: 3rem; font-size: 0.9rem; letter-spacing: 0.05em; transition: background 0.3s, transform 0.2s; }
+    .hero-cta:hover { background: var(--amber); transform: translateY(-2px); }
+    .hero-notice { margin-top: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(196,92,42,0.1); border: 1px solid rgba(196,92,42,0.25); border-radius: 2rem; padding: 0.5rem 1.2rem; font-size: 0.8rem; color: var(--terracotta); }
+    .scroll-hint { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--tan); }
+    .scroll-hint::after { content: ''; display: block; width: 1px; height: 38px; background: linear-gradient(to bottom, var(--tan), transparent); animation: sp 2s ease-in-out infinite; }
+    @keyframes sp { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+    /* MENU */
+    .menu-section { padding: 6rem 2rem; background: var(--warm-white); position: relative; }
+    .menu-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(-45deg, transparent, transparent 20px, rgba(196,118,42,0.018) 20px, rgba(196,118,42,0.018) 40px);
+    }
+    .menu-container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .menu-header { text-align: center; margin-bottom: 2.5rem; }
+    .section-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); display: block; margin-bottom: 0.5rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 4vw, 3rem); color: var(--brown); line-height: 1.2; margin-bottom: 0.8rem; }
+    .section-body { font-size: 0.98rem; color: var(--text-soft); line-height: 1.9; }
+
+    /* Tabs */
+    .tab-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; margin-bottom: 2.8rem; }
+    .tab-btn {
+      background: none; border: 1.5px solid rgba(196,118,42,0.3); color: var(--text-soft);
+      font-family: 'Lora', serif; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 0.52rem 1.2rem; border-radius: 2rem; cursor: pointer; transition: all 0.22s;
+    }
+    .tab-btn:hover, .tab-btn.active { background: var(--brown); border-color: var(--brown); color: var(--cream); }
+
+    .menu-panel { display: none; }
+    .menu-panel.active { display: block; }
+    .menu-panel-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--brown); margin-bottom: 0.3rem; }
+    .menu-panel-subtitle { font-size: 0.85rem; color: var(--text-soft); font-style: italic; margin-bottom: 2rem; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.3rem; }
+    .menu-card {
+      background: var(--cream); border-radius: 1.3rem; padding: 1.5rem;
+      border: 1px solid rgba(196,118,42,0.12); transition: transform 0.25s, box-shadow 0.25s;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(74,44,14,0.09); }
+    .menu-card-emoji { font-size: 2rem; flex-shrink: 0; line-height: 1; margin-top: 0.2rem; }
+    .menu-card-body { flex: 1; }
+    .menu-card-name { font-family: 'Playfair Display', serif; font-size: 1.02rem; color: var(--brown); margin-bottom: 0.3rem; }
+    .menu-card-desc { font-size: 0.81rem; color: var(--text-soft); line-height: 1.6; margin-bottom: 0.65rem; }
+    .menu-card-price { display: inline-block; background: rgba(196,118,42,0.12); color: var(--amber); font-family: 'Playfair Display', serif; font-size: 0.92rem; font-weight: 700; padding: 0.18rem 0.7rem; border-radius: 1rem; }
+
+    /* DELIVERY BANNER */
+    .delivery-banner { background: linear-gradient(135deg, var(--brown), #2d1508); color: var(--cream); text-align: center; padding: 5rem 2rem; position: relative; overflow: hidden; }
+    .delivery-banner::before { content: '🛵'; position: absolute; font-size: 13rem; opacity: 0.04; left: 4%; top: 50%; transform: translateY(-50%); }
+    .delivery-banner h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.7rem); color: var(--tan); margin-bottom: 1rem; }
+    .delivery-banner h2 em { color: var(--amber-light); font-style: italic; }
+    .delivery-banner p { font-size: 1rem; line-height: 1.8; max-width: 500px; margin: 0 auto 2.5rem; color: rgba(253,246,236,0.72); }
+    .delivery-steps { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .step-icon { width: 52px; height: 52px; border-radius: 50%; background: rgba(196,118,42,0.18); border: 1.5px solid rgba(196,118,42,0.4); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .step-label { font-size: 0.75rem; letter-spacing: 0.06em; color: var(--tan); text-transform: uppercase; text-align: center; max-width: 85px; }
+
+    /* CONTACT */
+    .contact-wrap { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .contact-card { background: linear-gradient(145deg, #f5e6ce, #ead4a8); border-radius: 2rem; padding: 2.6rem; border: 1px solid rgba(196,118,42,0.15); }
+    .contact-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.6rem; padding-bottom: 1.6rem; border-bottom: 1px solid rgba(196,118,42,0.15); }
+    .contact-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .contact-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 0.9rem; background: var(--brown); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .contact-label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--amber); display: block; margin-bottom: 0.3rem; }
+    .contact-value { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--brown); line-height: 1.7; }
+    .contact-value a { color: var(--brown); text-decoration: none; transition: color 0.2s; }
+    .contact-value a:hover { color: var(--amber); }
+    .hours-card { background: var(--cream); border-radius: 2rem; padding: 2.6rem; border: 1px solid rgba(196,118,42,0.12); }
+    .hours-row { display: flex; justify-content: space-between; padding: 0.68rem 0; border-bottom: 1px dashed rgba(196,118,42,0.15); font-size: 0.88rem; }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-day { color: var(--text-soft); }
+    .hours-time { color: var(--brown); font-weight: 500; }
+
+    /* FOOTER */
+    footer { background: var(--brown); color: var(--tan); text-align: center; padding: 3rem 2rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--cream); margin-bottom: 0.3rem; }
+    .footer-logo span { color: var(--amber-light); font-style: italic; }
+    .footer-motto { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; color: var(--amber-light); margin-bottom: 0.8rem; }
+    footer p { font-size: 0.82rem; opacity: 0.62; margin-top: 0.4rem; }
+    footer a { color: var(--tan); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .hero-inner > * { opacity: 0; animation: fadeUp 0.75s ease forwards; }
+    .hero-eyebrow{animation-delay:0.1s} .hero h1{animation-delay:0.25s} .hero-motto{animation-delay:0.38s}
+    .hero p{animation-delay:0.5s} .hero-cta{animation-delay:0.62s} .hero-notice{animation-delay:0.75s}
+
+    @media(max-width:768px){
+      nav{padding:1rem 1.2rem} .nav-links{display:none}
+      .contact-wrap{grid-template-columns:1fr} .delivery-steps{gap:1.2rem}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Yum <span>Yard</span> Café</div>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#contact">Order</a></li>
+  </ul>
+  <span class="delivery-badge">🛵 Delivery Only</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">✦ Home-cooked comfort ✦</span>
+    <h1>Where Every Bite<br/>Feels Like <em>Home</em></h1>
+    <p class="hero-motto">"Good food. Good vibes."</p>
+    <p>Wholesome, flavour-packed meals made with love and delivered straight to your door.</p>
+    <a href="#contact" class="hero-cta">📞 Order Now</a>
+    <br/>
+    <span class="hero-notice">🛵 Delivery-only kitchen — no walk-ins</span>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="menu-section">
+  <div class="menu-container">
+    <div class="menu-header">
+      <span class="section-label">What we serve</span>
+      <h2 class="section-title">Our Full Menu</h2>
+      <p class="section-body">Fresh, made-to-order. Call us to place your delivery order.</p>
+    </div>
+
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="showTab('breakfast',this)">🌅 Breakfast</button>
+      <button class="tab-btn" onclick="showTab('hotdrinks',this)">☕ Hot Drinks</button>
+      <button class="tab-btn" onclick="showTab('streetfood',this)">🌯 Street Food</button>
+      <button class="tab-btn" onclick="showTab('bowls',this)">🍲 Bowls</button>
+      <button class="tab-btn" onclick="showTab('sides',this)">🥗 Sides</button>
+      <button class="tab-btn" onclick="showTab('drinks',this)">🥤 Drinks</button>
+      <button class="tab-btn" onclick="showTab('desserts',this)">🍮 Desserts</button>
+    </div>
+
+    <!-- BREAKFAST -->
+    <div id="tab-breakfast" class="menu-panel active">
+      <div class="menu-panel-title">🌅 Breakfast</div>
+      <div class="menu-panel-subtitle">Start your morning right</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🥟</span><div class="menu-card-body"><div class="menu-card-name">Samosa</div><div class="menu-card-desc">Crispy pastry filled with spiced meat or vegetables.</div><span class="menu-card-price">KSh 30</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍳</span><div class="menu-card-body"><div class="menu-card-name">Spanish Omelette</div><div class="menu-card-desc">Fluffy eggs with peppers, onions, and savoury fillings.</div><span class="menu-card-price">KSh 120</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍞</span><div class="menu-card-body"><div class="menu-card-name">French Toast & Sausage</div><div class="menu-card-desc">2 golden slices of French toast with a juicy sausage.</div><span class="menu-card-price">KSh 110</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🥞</span><div class="menu-card-body"><div class="menu-card-name">Pancakes</div><div class="menu-card-desc">Light, fluffy pancakes — perfect with a hot drink.</div><span class="menu-card-price">KSh 20</span></div></div>
+      </div>
+    </div>
+
+    <!-- HOT DRINKS -->
+    <div id="tab-hotdrinks" class="menu-panel">
+      <div class="menu-panel-title">☕ Hot Drinks</div>
+      <div class="menu-panel-subtitle">Breakfast add-ons</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🫖</span><div class="menu-card-body"><div class="menu-card-name">Tea</div><div class="menu-card-desc">Classic brewed tea, warm and soothing.</div><span class="menu-card-price">KSh 30</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">☕</span><div class="menu-card-body"><div class="menu-card-name">White Coffee</div><div class="menu-card-desc">Smooth coffee with milk, rich and creamy.</div><span class="menu-card-price">KSh 50</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">☕</span><div class="menu-card-body"><div class="menu-card-name">Black Coffee</div><div class="menu-card-desc">Bold, pure black coffee for the purists.</div><span class="menu-card-price">KSh 40</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍋</span><div class="menu-card-body"><div class="menu-card-name">Lemon Tea</div><div class="menu-card-desc">Refreshing tea brightened with a squeeze of lemon.</div><span class="menu-card-price">KSh 40</span></div></div>
+      </div>
+    </div>
+
+    <!-- STREET FOOD -->
+    <div id="tab-streetfood" class="menu-panel">
+      <div class="menu-panel-title">🌯 Street Food</div>
+      <div class="menu-panel-subtitle">Quick bites with big flavour</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🌯</span><div class="menu-card-body"><div class="menu-card-name">Chapati Roll</div><div class="menu-card-desc">Soft chapati rolled with beef, chicken, or vegetables.</div><span class="menu-card-price">Beef / Chicken / Veg</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍔</span><div class="menu-card-body"><div class="menu-card-name">Beef Burger</div><div class="menu-card-desc">Juicy beef patty with all the fixings in a soft bun.</div><span class="menu-card-price">KSh 150</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🫓</span><div class="menu-card-body"><div class="menu-card-name">Chapati & Beans</div><div class="menu-card-desc">2 pieces of soft chapati served with hearty beans stew.</div><span class="menu-card-price">KSh 100</span></div></div>
+      </div>
+    </div>
+
+    <!-- BOWLS -->
+    <div id="tab-bowls" class="menu-panel">
+      <div class="menu-panel-title">🍲 Bowls</div>
+      <div class="menu-panel-subtitle">Satisfying, filling meals</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🍛</span><div class="menu-card-body"><div class="menu-card-name">Pilau Bowl</div><div class="menu-card-desc">Fragrant spiced pilau rice with your choice of beef or chicken.</div><span class="menu-card-price">KSh 150 · Beef / Chicken</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍚</span><div class="menu-card-body"><div class="menu-card-name">Pilau Plain</div><div class="menu-card-desc">Beautifully spiced pilau rice, served on its own.</div><span class="menu-card-price">KSh 120</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🌽</span><div class="menu-card-body"><div class="menu-card-name">Ugali Kienyeji</div><div class="menu-card-desc">Wholesome ugali served with a side of kienyeji stew.</div><span class="menu-card-price">KSh 150</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🫘</span><div class="menu-card-body"><div class="menu-card-name">Githeri</div><div class="menu-card-desc">Classic maize and beans simmered with tomatoes and spices.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍚</span><div class="menu-card-body"><div class="menu-card-name">Rice & Beans</div><div class="menu-card-desc">Comforting rice and beans — a timeless combination.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🥬</span><div class="menu-card-body"><div class="menu-card-name">Chapati & Cabbage</div><div class="menu-card-desc">Soft chapati paired with seasoned stewed cabbage.</div><span class="menu-card-price">KSh 80</span></div></div>
+      </div>
+    </div>
+
+    <!-- SIDES -->
+    <div id="tab-sides" class="menu-panel">
+      <div class="menu-panel-title">🥗 Sides</div>
+      <div class="menu-panel-subtitle">Perfect companions to any meal</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🍟</span><div class="menu-card-body"><div class="menu-card-name">Cassava Fries</div><div class="menu-card-desc">Crispy golden fries made from cassava — a local favourite.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🌽</span><div class="menu-card-body"><div class="menu-card-name">Polenta Fries</div><div class="menu-card-desc">Crunchy, golden polenta fries with a soft centre.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍚</span><div class="menu-card-body"><div class="menu-card-name">Garlic Rice</div><div class="menu-card-desc">Fluffy rice tossed with fragrant garlic and herbs.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🫓</span><div class="menu-card-body"><div class="menu-card-name">Chapati</div><div class="menu-card-desc">Freshly made soft chapati, perfect with any dish.</div><span class="menu-card-price">KSh 20</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍅</span><div class="menu-card-body"><div class="menu-card-name">Kachumbari</div><div class="menu-card-desc">Fresh tomato and onion salad with a hint of coriander.</div><span class="menu-card-price">KSh 20</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🥬</span><div class="menu-card-body"><div class="menu-card-name">African Greens</div><div class="menu-card-desc">Sautéed indigenous greens, nutritious and delicious.</div><span class="menu-card-price">KSh 50</span></div></div>
+      </div>
+    </div>
+
+    <!-- DRINKS -->
+    <div id="tab-drinks" class="menu-panel">
+      <div class="menu-panel-title">🥤 Drinks</div>
+      <div class="menu-panel-subtitle">Small (50) / Large (100)</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🌺</span><div class="menu-card-body"><div class="menu-card-name">Hibiscus & Ginger</div><div class="menu-card-desc">Tangy hibiscus with a warming kick of ginger.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍍</span><div class="menu-card-body"><div class="menu-card-name">Pineapple Juice</div><div class="menu-card-desc">Fresh, sweet and tropical — pure pineapple goodness.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🌿</span><div class="menu-card-body"><div class="menu-card-name">Passion Mint</div><div class="menu-card-desc">Zesty passion fruit blended with refreshing mint.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🟤</span><div class="menu-card-body"><div class="menu-card-name">Tamarind</div><div class="menu-card-desc">Sweet, tangy tamarind drink — uniquely satisfying.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">☕</span><div class="menu-card-body"><div class="menu-card-name">Cappuccino</div><div class="menu-card-desc">Creamy espresso with steamed milk foam.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🧊</span><div class="menu-card-body"><div class="menu-card-name">Ice Tea</div><div class="menu-card-desc">Chilled brewed tea, lightly sweetened and refreshing.</div><span class="menu-card-price">KSh 50 / 100</span></div></div>
+      </div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div id="tab-desserts" class="menu-panel">
+      <div class="menu-panel-title">🍮 Desserts</div>
+      <div class="menu-panel-subtitle">Sweet endings</div>
+      <div class="menu-grid">
+        <div class="menu-card"><span class="menu-card-emoji">🍯</span><div class="menu-card-body"><div class="menu-card-name">Honey Mandazi</div><div class="menu-card-desc">Freshly fried mandazi drizzled with golden honey.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🥥</span><div class="menu-card-body"><div class="menu-card-name">Coconut Milk Pudding</div><div class="menu-card-desc">Silky, creamy pudding made with rich coconut milk.</div><span class="menu-card-price">KSh 100</span></div></div>
+        <div class="menu-card"><span class="menu-card-emoji">🍓</span><div class="menu-card-body"><div class="menu-card-name">Seasonal Fruit Bowl</div><div class="menu-card-desc">A colourful bowl of the freshest fruits in season.</div><span class="menu-card-price">KSh 100</span></div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DELIVERY BANNER -->
+<div class="delivery-banner">
+  <h2>We Only <em>Deliver</em></h2>
+  <p>Yum Yard Café is a delivery-only kitchen. No walk-in orders, no dine-in — just fresh food, delivered with care right to your doorstep.</p>
+  <div class="delivery-steps">
+    <div class="step"><div class="step-icon">📞</div><div class="step-label">Call or WhatsApp</div></div>
+    <div class="step"><div class="step-icon">🍽️</div><div class="step-label">We Prepare Fresh</div></div>
+    <div class="step"><div class="step-icon">🛵</div><div class="step-label">We Deliver</div></div>
+    <div class="step"><div class="step-icon">😋</div><div class="step-label">You Enjoy!</div></div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" style="padding: 6rem 2rem;">
+  <div style="text-align:center; margin-bottom: 3rem;">
+    <span class="section-label">Get in touch</span>
+    <h2 class="section-title">Place Your Order</h2>
+    <p class="section-body" style="max-width:460px; margin: 0 auto;">Call or WhatsApp us to order. We'll handle the rest!</p>
+  </div>
+
+  <div class="contact-wrap">
+    <div class="contact-card">
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <span class="contact-label">Phone / WhatsApp</span>
+          <div class="contact-value">
+            <a href="tel:+254727339653">0727 339 653</a><br/>
+            <a href="tel:+254757462656">0757 462 656</a>
+          </div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🛵</div>
+        <div>
+          <span class="contact-label">Service Type</span>
+          <div class="contact-value">Delivery Only · Nairobi</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✨</div>
+        <div>
+          <span class="contact-label">Our Motto</span>
+          <div class="contact-value" style="font-style:italic; color:var(--amber);">Good food. Good vibes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hours-card">
+      <span class="section-label" style="margin-bottom:1.2rem; display:block;">Delivery Hours</span>
+      <div class="hours-row"><span class="hours-day">Monday – Friday</span><span class="hours-time">7:00 AM – 8:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Saturday</span><span class="hours-time">8:00 AM – 7:00 PM</span></div>
+      <div class="hours-row"><span class="hours-day">Sunday</span><span class="hours-time">9:00 AM – 5:00 PM</span></div>
+      <div style="margin-top:1.8rem; padding:1.1rem; background:rgba(196,118,42,0.08); border-radius:1rem; font-size:0.83rem; color:var(--text-soft); line-height:1.7;">
+        📍 We currently deliver within <strong style="color:var(--brown)">Nairobi</strong>. Call us to confirm your area and estimated delivery time.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Yum <span>Yard</span> Café</div>
+  <div class="footer-motto">"Good food. Good vibes."</div>
+  <p>🛵 Delivery Only · Nairobi, Kenya</p>
+  <p style="margin-top:0.5rem;">
+    📞 <a href="tel:+254727339653">0727 339 653</a> &nbsp;|&nbsp;
+    <a href="tel:+254757462656">0757 462 656</a>
+  </p>
+  <p style="margin-top:1.5rem;">© 2026 Yum Yard Café. All rights reserved.</p>
+</footer>
+
+<script>
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
